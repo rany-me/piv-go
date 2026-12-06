@@ -50,6 +50,10 @@ func (v AuthErr) Error() string {
 // ErrNotFound is returned when the requested object on the smart card is not found.
 var ErrNotFound = errors.New("data object or application not found")
 
+// ErrSecurityStatus is returned when an operation needs an authentication
+// (such as a verified PIN) that wasn't performed on this connection.
+var ErrSecurityStatus = errors.New("security status not satisfied")
+
 // apduErr is an error interacting with the PIV application on the smart card.
 // This error may wrap more accessible errors, like ErrNotFound or an instance
 // of AuthErr, so callers are encouraged to use errors.Is and errors.As for
@@ -112,6 +116,8 @@ func (a *apduErr) Unwrap() error {
 		return ErrNotFound
 	case st == 0x6a88:
 		return ErrNotFound
+	case st == 0x6982:
+		return ErrSecurityStatus
 	case st == 0x6300:
 		return AuthErr{0}
 	case st == 0x6983:
